@@ -44,7 +44,7 @@
       };
       img.onerror = () => {
         URL.revokeObjectURL(url);
-        reject(new Error('No se pudo abrir esta imagen. Prueba convertirla a JPEG desde Fotos.'));
+        reject(new Error('Could not open this image. Try converting it to JPEG from Photos.'));
       };
       img.src = url;
     });
@@ -387,7 +387,7 @@
       const updatedUrl = global.piexif.insert(exifBytes, jpegDataUrl);
       return { dataUrl: updatedUrl, exifEmbedded: true };
     } catch (err) {
-      console.warn('No se pudo reinyectar EXIF binario en JPEG:', err);
+      console.warn('Could not re-inject binary EXIF into JPEG:', err);
       return { dataUrl: jpegDataUrl, exifEmbedded: false };
     }
   }
@@ -443,7 +443,7 @@
       return await new Promise((resolve, reject) => {
         canvas.toBlob((blob) => {
           if (blob) resolve(blob);
-          else reject(new Error('No se pudo generar la imagen PNG para copiar.'));
+          else reject(new Error('Could not generate PNG image to copy.'));
         }, 'image/png');
       });
     } finally {

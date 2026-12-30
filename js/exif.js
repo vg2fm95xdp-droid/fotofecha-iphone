@@ -2,23 +2,23 @@
   'use strict';
 
   const WEEKDAYS_FULL = [
-    'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'
+    'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
   ];
 
   const WEEKDAYS_SHORT = [
-    'Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'
+    'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'
   ];
 
   const MONTHS_FULL = [
-    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
   const SOURCE_LABELS = {
-    exif: 'EXIF original',
-    camera: 'Cámara en vivo',
-    file: 'Fecha del archivo',
-    manual: 'Ajustada manualmente'
+    exif: 'Original EXIF',
+    camera: 'Live camera',
+    file: 'File date',
+    manual: 'Manually adjusted'
   };
 
   function pad2(value) {
@@ -87,7 +87,7 @@
           xmp: true
         });
       } catch (err) {
-        console.warn('No se pudieron leer metadatos EXIF con exifr:', err);
+        console.warn('Could not read EXIF metadata with exifr:', err);
         parsed = null;
       }
     }
@@ -122,7 +122,7 @@
       date,
       source,
       sourceLabel: SOURCE_LABELS[source] || SOURCE_LABELS.file,
-      originalFileName: (file && file.name) ? file.name : 'foto.jpg',
+      originalFileName: (file && file.name) ? file.name : 'photo.jpg',
       fileSize: (file && typeof file.size === 'number') ? file.size : 0
     };
   }
@@ -159,14 +159,14 @@
         : `${hours12}:${mins} ${period}`;
     }
 
-    const longDate = `${date.getDate()} de ${monthName} de ${yyyy}`;
+    const longDate = `${monthName} ${date.getDate()}, ${yyyy}`;
     let dateLine;
     switch (dateFormat) {
       case 'short':
-        dateLine = `${dayShort} ${dd}/${mm}/${yyyy}`;
+        dateLine = `${dayShort} ${mm}/${dd}/${yyyy}`;
         break;
       case 'numeric':
-        dateLine = `${dd}/${mm}/${yyyy} (${dayName})`;
+        dateLine = `${mm}/${dd}/${yyyy} (${dayName})`;
         break;
       case 'iso':
         dateLine = `${yyyy}-${mm}-${dd} · ${dayName}`;

@@ -1,32 +1,32 @@
 <p align="center">
-  <img src="./apple-touch-icon.png" alt="Icono de FotoFecha" width="112" height="112">
+  <img src="./apple-touch-icon.png" alt="FotoFecha icon" width="112" height="112">
 </p>
 
 <h1 align="center">FotoFecha</h1>
 
 <p align="center">
-  App web progresiva (PWA) para iPhone que lee automáticamente la <strong>fecha, día de la semana y hora</strong> de los metadatos EXIF de tus fotos, las estampa <strong>dentro de la parte inferior de la foto</strong> —sin GPS ni modelo de cámara— y permite enviarlas por <strong>email</strong> con un toque.
+  Progressive Web App (PWA) for iPhone that automatically reads the <strong>date, day of the week, and time</strong> from your photo EXIF metadata, stamps them <strong>inside the bottom of the photo</strong> —without GPS or camera model— and lets you send them by <strong>email</strong> in one tap.
 </p>
 
 <p align="center">
-  <a href="https://vg2fm95xdp-droid.github.io/fotofecha-iphone/"><strong>Abrir FotoFecha en tu iPhone →</strong></a>
+  <a href="https://vg2fm95xdp-droid.github.io/fotofecha-iphone/"><strong>Open FotoFecha on your iPhone →</strong></a>
 </p>
 
-## Qué hace
+## What it does
 
-- **Lectura automática de fecha y hora EXIF** (JPEG, HEIC/HEIF, PNG y TIFF) usando `exifr` directamente en el dispositivo.
-- **Solo fecha y hora:** nunca muestra ni incrusta coordenadas GPS ni el modelo de iPhone/cámara.
-- **Estampa integrada dentro de la foto:** no agrega franjas blancas ni extensiones fuera de la imagen; mantiene exactamente las dimensiones originales de tu foto. Incluye 4 estilos: *Inferior limpio*, *Etiqueta oscura*, *Franja translúcida* y *Cámara clásica*, con alineación izquierda, centro o derecha.
-- **Conserva solo la fecha EXIF binaria** (`DateTimeOriginal` y `DateTimeDigitized`) dentro del JPEG exportado mediante `piexifjs` (sin `Make`, `Model` ni `GPS`).
-- **Soporte por lotes:** sube una o varias fotos a la vez y envíalas juntas por correo.
-- **Envío directo por email:** en iPhone abre la hoja nativa para adjuntar la(s) foto(s) a **Mail**, **Gmail** u **Outlook**; en escritorio descarga la(s) foto(s) y abre tu cliente de correo con el asunto y resumen ya escritos.
-- **Botón «Copiar para Word»:** copia la imagen directamente al portapapeles para pegarla en Microsoft Word o en un correo.
-- **100% privada y sin conexión:** todo el procesamiento ocurre localmente en tu teléfono; ninguna foto sale a servidores externos.
+- **Automatic EXIF date & time reading** (JPEG, HEIC/HEIF, PNG, and TIFF) using `exifr` directly on your device.
+- **Date & time only:** never displays or embeds GPS coordinates or iPhone/camera model.
+- **Built right inside the photo:** no white footer bar or external extensions; preserves the exact dimensions of your original photo. Includes 4 styles: *Clean bottom*, *Dark pill*, *Translucent bar*, and *Classic camera*, aligned bottom left, center, or right.
+- **Preserves binary EXIF date only** (`DateTimeOriginal` and `DateTimeDigitized`) in the exported JPEG via `piexifjs` (no `Make`, `Model`, or `GPS`).
+- **Batch support:** upload one or multiple photos at once and email them together.
+- **One-tap email sharing:** on iPhone opens the native Share Sheet to attach the stamped photo(s) to **Mail**, **Gmail**, or **Outlook**; on desktop downloads the photo(s) and opens your mail app with subject and summary pre-filled.
+- **Copy for Word:** copies the stamped image straight to the clipboard to paste into Microsoft Word or an email.
+- **100% private & offline-ready:** all processing happens locally on your phone; no photos are ever uploaded to a server.
 
-## Cómo instalarla en tu iPhone
+## How to install on your iPhone
 
-1. Abre **[https://vg2fm95xdp-droid.github.io/fotofecha-iphone/](https://vg2fm95xdp-droid.github.io/fotofecha-iphone/)** en **Safari**.
-2. Toca el botón **Compartir** (cuadro con flecha hacia arriba).
-3. Elige **«Añadir a pantalla de inicio»** y pulsa **Añadir**.
+1. Open **[https://vg2fm95xdp-droid.github.io/fotofecha-iphone/](https://vg2fm95xdp-droid.github.io/fotofecha-iphone/)** in **Safari**.
+2. Tap the **Share** button (square with upward arrow).
+3. Choose **“Add to Home Screen”** and tap **Add**.
 
-Listo: quedará instalada con su icono personalizado de FotoFecha y abrirá a pantalla completa incluso sin internet en el trabajo.
+Once installed, it launches full-screen with its custom FotoFecha icon and works even without internet at job sites.

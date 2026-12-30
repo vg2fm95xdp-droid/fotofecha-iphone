@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="FotoFecha lee automáticamente la fecha, día y hora de los metadatos EXIF de tus fotos en iPhone, los estampa dentro de la parte inferior de la foto sin GPS ni modelo de cámara, y te permite enviarlas por email al instante.">
+  <meta name="description" content="FotoFecha automatically reads the date, day, and time from your iPhone photo EXIF metadata, stamps them inside the bottom of the photo without GPS or camera model, and lets you email them instantly.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="FotoFecha">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-  <title>FotoFecha — Metadatos en Fotos para iPhone</title>
+  <title>FotoFecha — Automatic Photo Date &amp; Time for iPhone</title>
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="icon" href="./favicon.ico">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -25,27 +25,27 @@
         <img src="./apple-touch-icon.png" alt="" class="brand-icon" width="44" height="44" decoding="async">
         <div class="brand-copy">
           <h1>FotoFecha</h1>
-          <p class="brand-subtitle">Fecha, día y hora automáticos para tus fotos</p>
+          <p class="brand-subtitle">Automatic date, day, and time for your photos</p>
         </div>
       </div>
-      <button id="btn-open-install" type="button" class="icon-btn header-action" aria-label="Cómo instalar en iPhone">
+      <button id="btn-open-install" type="button" class="icon-btn header-action" aria-label="How to install on iPhone">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12"></path>
           <path d="m8 7 4-4 4 4"></path>
           <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path>
         </svg>
-        <span class="btn-label-desktop">Instalar</span>
+        <span class="btn-label-desktop">Install</span>
       </button>
     </div>
   </header>
 
-  <aside id="ios-install-banner" class="install-banner" hidden aria-label="Sugerencia de instalación en iPhone">
+  <aside id="ios-install-banner" class="install-banner" hidden aria-label="iPhone install tip">
     <p>
-      <strong>Úsala como app en tu iPhone:</strong> toca <strong>Compartir</strong> y elige <strong>«Añadir a pantalla de inicio»</strong>.
+      <strong>Use as an iPhone app:</strong> tap <strong>Share</strong> and choose <strong>“Add to Home Screen”</strong>.
     </p>
     <div class="install-banner-actions">
-      <button id="btn-banner-help" type="button" class="btn-link">Ver pasos</button>
-      <button id="btn-dismiss-banner" type="button" class="icon-btn icon-btn-subtle" aria-label="Cerrar sugerencia">
+      <button id="btn-banner-help" type="button" class="btn-link">View steps</button>
+      <button id="btn-dismiss-banner" type="button" class="icon-btn icon-btn-subtle" aria-label="Dismiss tip">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <path d="M18 6 6 18M6 6l12 12"></path>
         </svg>
@@ -57,14 +57,14 @@
     <input id="input-gallery" type="file" accept="image/*" multiple hidden>
     <input id="input-camera" type="file" accept="image/*" capture="environment" hidden>
 
-    <section id="empty-state" class="empty-state" aria-label="Subir o tomar fotos">
+    <section id="empty-state" class="empty-state" aria-label="Upload or take photos">
       <div class="hero-card" id="drop-zone">
         <div class="hero-visual" aria-hidden="true">
           <img src="./icon-192.png" alt="" width="76" height="76" class="hero-icon">
         </div>
-        <h2>Sube tu foto y recibe la fecha exacta al instante</h2>
+        <h2>Upload your photo and get the exact date instantly</h2>
         <p class="hero-desc">
-          Lee automáticamente la <strong>fecha y hora</strong> de los metadatos EXIF de tu iPhone (JPEG o HEIC), las coloca <strong>dentro de la parte inferior de la foto</strong> —sin GPS ni modelo del teléfono— y la deja lista para enviar por email y pegar en <strong>Microsoft Word</strong>.
+          Automatically reads the <strong>date and time</strong> from your iPhone photo EXIF metadata (JPEG or HEIC), stamps them <strong>inside the bottom of the photo</strong> —no GPS or phone model— and gets it ready to email and paste into <strong>Microsoft Word</strong>.
         </p>
 
         <div class="hero-actions">
@@ -74,86 +74,86 @@
               <circle cx="9" cy="9" r="2"></circle>
               <path d="m21 15-4.5-4.5L6 21"></path>
             </svg>
-            Subir fotos de la Galería
+            Upload photos from Library
           </button>
           <button id="btn-take-camera" type="button" class="btn btn-secondary btn-lg">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"></path>
               <circle cx="12" cy="13" r="3.5"></circle>
             </svg>
-            Tomar foto ahora
+            Take photo now
           </button>
         </div>
 
-        <p class="drop-hint">También puedes arrastrar fotos aquí o pegar con <kbd>⌘V</kbd> / <kbd>Ctrl+V</kbd>.</p>
+        <p class="drop-hint">You can also drag photos here or paste with <kbd>⌘V</kbd> / <kbd>Ctrl+V</kbd>.</p>
 
-        <ul class="feature-strip" aria-label="Ventajas principales">
+        <ul class="feature-strip" aria-label="Key benefits">
           <li>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="4" width="18" height="18" rx="2"></rect>
               <path d="M16 2v4M8 2v4M3 10h18"></path>
             </svg>
-            <span><strong>Solo fecha y hora</strong> dentro de la foto</span>
+            <span><strong>Date &amp; time only</strong> inside the photo</span>
           </li>
           <li>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path>
               <path d="M14 2v6h6M8 13h8M8 17h5"></path>
             </svg>
-            <span><strong>Lista para Word</strong> y email</span>
+            <span><strong>Ready for Word</strong> and email</span>
           </li>
           <li>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path>
               <path d="m9 12 2 2 4-4"></path>
             </svg>
-            <span><strong>Privada:</strong> sin GPS ni modelo de iPhone</span>
+            <span><strong>Private:</strong> no GPS or iPhone model</span>
           </li>
         </ul>
       </div>
     </section>
 
-    <section id="workspace" class="workspace" hidden aria-label="Editor de foto con metadatos">
-      <div class="batch-bar" id="batch-bar" aria-label="Fotos cargadas">
-        <div class="batch-strip" id="batch-strip" role="listbox" aria-label="Seleccionar foto"></div>
+    <section id="workspace" class="workspace" hidden aria-label="Timestamp photo editor">
+      <div class="batch-bar" id="batch-bar" aria-label="Loaded photos">
+        <div class="batch-strip" id="batch-strip" role="listbox" aria-label="Select photo"></div>
         <div class="batch-tools">
           <button id="btn-add-more" type="button" class="btn btn-secondary btn-sm">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
               <path d="M12 5v14M5 12h14"></path>
             </svg>
-            Agregar
+            Add
           </button>
           <button id="btn-add-camera" type="button" class="btn btn-secondary btn-sm">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"></path>
               <circle cx="12" cy="13" r="3"></circle>
             </svg>
-            Cámara
+            Camera
           </button>
-          <button id="btn-clear-all" type="button" class="btn btn-ghost btn-sm">Limpiar</button>
+          <button id="btn-clear-all" type="button" class="btn btn-ghost btn-sm">Clear</button>
         </div>
       </div>
 
       <div class="workspace-grid">
-        <section id="preview-section" class="card preview-card" aria-label="Vista previa con sello">
+        <section id="preview-section" class="card preview-card" aria-label="Stamped preview">
           <div class="preview-toolbar">
-            <span class="preview-counter" id="preview-counter">Foto 1 de 1</span>
+            <span class="preview-counter" id="preview-counter">Photo 1 of 1</span>
             <button id="btn-toggle-compare" type="button" class="btn btn-ghost btn-sm" aria-pressed="false">
-              Ver original
+              Show original
             </button>
           </div>
 
           <figure class="preview-figure">
             <div class="preview-frame" id="preview-frame">
-              <img id="preview-image" alt="Vista previa de la foto con fecha, día y hora estampados" width="1200" height="900">
+              <img id="preview-image" alt="Preview of photo stamped with date, day, and time" width="1200" height="900">
               <div id="preview-loading" class="preview-loading" hidden>
                 <span class="spinner" aria-hidden="true"></span>
-                <span>Procesando foto…</span>
+                <span>Processing photo…</span>
               </div>
             </div>
             <figcaption class="preview-caption">
               <span id="preview-specs">—</span>
-              <span id="preview-exif-saved" class="caption-tag" hidden>Fecha EXIF conservada</span>
+              <span id="preview-exif-saved" class="caption-tag" hidden>EXIF date preserved</span>
             </figcaption>
           </figure>
         </section>
@@ -161,144 +161,144 @@
         <div class="controls-column">
           <section id="metadata-section" class="card metadata-card" aria-labelledby="meta-heading">
             <div class="card-head">
-              <h2 id="meta-heading">Metadatos detectados</h2>
-              <span id="meta-source-badge" class="source-badge">EXIF original</span>
+              <h2 id="meta-heading">Detected metadata</h2>
+              <span id="meta-source-badge" class="source-badge">Original EXIF</span>
             </div>
 
             <dl class="meta-grid" id="meta-list">
               <div class="meta-item">
-                <dt>Día</dt>
+                <dt>Day</dt>
                 <dd id="meta-day" class="tabular">—</dd>
               </div>
               <div class="meta-item">
-                <dt>Fecha</dt>
+                <dt>Date</dt>
                 <dd id="meta-date" class="tabular">—</dd>
               </div>
               <div class="meta-item">
-                <dt>Hora</dt>
+                <dt>Time</dt>
                 <dd id="meta-time" class="tabular">—</dd>
               </div>
               <div class="meta-item meta-item-full">
-                <dt>Archivo</dt>
+                <dt>File</dt>
                 <dd id="meta-filename" class="meta-filename">—</dd>
               </div>
             </dl>
 
             <p id="meta-warning" class="meta-warning" hidden>
-              Esta imagen no traía fecha EXIF (por ejemplo, una captura o foto reenviada por WhatsApp). Se usó la fecha del archivo y puedes ajustarla si lo necesitas.
+              This image did not contain an EXIF date (for example, a screenshot or photo forwarded on WhatsApp). The file date was used and you can adjust it if needed.
             </p>
 
             <div class="meta-footer">
               <button id="btn-toggle-manual" type="button" class="btn-link" aria-expanded="false" aria-controls="manual-editor">
-                Ajustar fecha/hora manualmente
+                Adjust date/time manually
               </button>
               <button id="btn-restore-exif" type="button" class="btn-link" hidden>
-                Restaurar EXIF original
+                Restore original EXIF
               </button>
             </div>
 
             <div id="manual-editor" class="manual-editor" hidden>
               <div class="field-row-2">
                 <div class="field">
-                  <label for="manual-date">Fecha</label>
+                  <label for="manual-date">Date</label>
                   <input id="manual-date" type="date">
                 </div>
                 <div class="field">
-                  <label for="manual-time">Hora</label>
+                  <label for="manual-time">Time</label>
                   <input id="manual-time" type="time" step="1">
                 </div>
               </div>
-              <button id="btn-apply-manual" type="button" class="btn btn-secondary btn-sm">Aplicar fecha a esta foto</button>
+              <button id="btn-apply-manual" type="button" class="btn btn-secondary btn-sm">Apply date to this photo</button>
             </div>
           </section>
 
           <details id="style-details" class="card collapsible-card">
             <summary class="collapsible-summary">
-              <span>Estilo del sello y tamaño para Word</span>
-              <span class="summary-meta" id="style-summary-label">Inferior limpio</span>
+              <span>Stamp style &amp; size for Word</span>
+              <span class="summary-meta" id="style-summary-label">Clean bottom</span>
             </summary>
             <div class="collapsible-body">
               <fieldset class="style-fieldset">
-                <legend>Diseño dentro de la foto</legend>
+                <legend>Inside-photo design</legend>
                 <div class="style-grid">
                   <label class="style-option">
                     <input type="radio" name="stamp-style" value="bottom-gradient" checked>
                     <span class="style-swatch swatch-bottom-gradient" aria-hidden="true"></span>
-                    <span class="style-name">Inferior limpio</span>
+                    <span class="style-name">Clean bottom</span>
                   </label>
                   <label class="style-option">
                     <input type="radio" name="stamp-style" value="corner-glass">
                     <span class="style-swatch swatch-corner-glass" aria-hidden="true"></span>
-                    <span class="style-name">Etiqueta oscura</span>
+                    <span class="style-name">Dark pill</span>
                   </label>
                   <label class="style-option">
                     <input type="radio" name="stamp-style" value="bottom-band">
                     <span class="style-swatch swatch-bottom-band" aria-hidden="true"></span>
-                    <span class="style-name">Franja translúcida</span>
+                    <span class="style-name">Translucent bar</span>
                   </label>
                   <label class="style-option">
                     <input type="radio" name="stamp-style" value="classic-camera">
                     <span class="style-swatch swatch-classic-camera" aria-hidden="true"></span>
-                    <span class="style-name">Cámara clásica</span>
+                    <span class="style-name">Classic camera</span>
                   </label>
                 </div>
               </fieldset>
 
               <div class="field" id="position-field">
-                <label for="select-position">Alineación en la parte inferior</label>
+                <label for="select-position">Bottom alignment</label>
                 <select id="select-position">
-                  <option value="bottom-right">Abajo a la derecha</option>
-                  <option value="bottom-left">Abajo a la izquierda</option>
-                  <option value="bottom-center">Abajo al centro</option>
+                  <option value="bottom-right">Bottom right</option>
+                  <option value="bottom-left">Bottom left</option>
+                  <option value="bottom-center">Bottom center</option>
                 </select>
               </div>
 
               <div class="field-row-2">
                 <div class="field">
-                  <label for="select-date-format">Formato de fecha</label>
+                  <label for="select-date-format">Date format</label>
                   <select id="select-date-format">
-                    <option value="full">Miércoles, 30 de diciembre de 2026</option>
-                    <option value="short">Mié 30/12/2026</option>
-                    <option value="numeric">30/12/2026 (Miércoles)</option>
-                    <option value="iso">2026-12-30 · Miércoles</option>
+                    <option value="full">Wednesday, December 30, 2026</option>
+                    <option value="short">Wed 12/30/2026</option>
+                    <option value="numeric">12/30/2026 (Wednesday)</option>
+                    <option value="iso">2026-12-30 · Wednesday</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label for="select-clock-format">Reloj</label>
+                  <label for="select-clock-format">Clock</label>
                   <select id="select-clock-format">
-                    <option value="12h">12 horas (AM/PM)</option>
-                    <option value="24h">24 horas</option>
+                    <option value="12h">12-hour (AM/PM)</option>
+                    <option value="24h">24-hour</option>
                   </select>
                 </div>
               </div>
 
               <div class="field">
-                <label for="select-output-size">Tamaño para Word y correo</label>
+                <label for="select-output-size">Size for Word &amp; email</label>
                 <select id="select-output-size">
-                  <option value="word">Optimizada para Word (1920 px)</option>
-                  <option value="compact">Compacta para varios adjuntos (1280 px)</option>
-                  <option value="original">Original (alta resolución segura)</option>
+                  <option value="word">Optimized for Word (1920 px)</option>
+                  <option value="compact">Compact for multiple attachments (1280 px)</option>
+                  <option value="original">Original (iPhone-safe high res)</option>
                 </select>
               </div>
 
               <div class="field">
-                <label for="input-note">Nota / Obra / Proyecto (opcional)</label>
-                <input id="input-note" type="text" maxlength="140" placeholder="Ej: Inspección Planta Norte">
+                <label for="input-note">Note / Site / Project (optional)</label>
+                <input id="input-note" type="text" maxlength="140" placeholder="e.g. North Plant Inspection">
               </div>
 
               <label class="check-row">
                 <input id="chk-apply-note-all" type="checkbox">
-                <span>Aplicar esta nota a todas las fotos</span>
+                <span>Apply this note to all photos</span>
               </label>
 
               <div class="toggles-grid">
                 <label class="check-row">
                   <input id="chk-show-seconds" type="checkbox">
-                  <span>Mostrar segundos</span>
+                  <span>Show seconds</span>
                 </label>
                 <label class="check-row">
                   <input id="chk-preserve-exif" type="checkbox" checked>
-                  <span>Conservar fecha EXIF en archivo</span>
+                  <span>Preserve EXIF date in file</span>
                 </label>
               </div>
             </div>
@@ -306,23 +306,23 @@
 
           <details id="email-details" class="card collapsible-card">
             <summary class="collapsible-summary">
-              <span>Datos del correo electrónico</span>
-              <span class="summary-meta" id="email-summary-label">Listo para enviar</span>
+              <span>Email details</span>
+              <span class="summary-meta" id="email-summary-label">No saved email</span>
             </summary>
             <div class="collapsible-body">
               <div class="field">
-                <label for="input-recipient">Correo destino habitual (se recuerda)</label>
+                <label for="input-recipient">Default recipient email (saved)</label>
                 <div class="input-with-btn">
-                  <input id="input-recipient" type="email" inputmode="email" autocomplete="email" placeholder="tu-correo@empresa.com">
-                  <button id="btn-copy-recipient" type="button" class="btn btn-secondary btn-sm">Copiar</button>
+                  <input id="input-recipient" type="email" inputmode="email" autocomplete="email" placeholder="your-email@company.com">
+                  <button id="btn-copy-recipient" type="button" class="btn btn-secondary btn-sm">Copy</button>
                 </div>
               </div>
               <div class="field">
-                <label for="input-email-subject">Asunto del correo</label>
+                <label for="input-email-subject">Email subject</label>
                 <input id="input-email-subject" type="text" maxlength="180">
               </div>
               <div class="field">
-                <label for="input-email-body">Resumen incluido en el correo</label>
+                <label for="input-email-body">Summary included in email</label>
                 <textarea id="input-email-body" rows="5" readonly></textarea>
               </div>
             </div>
@@ -333,49 +333,49 @@
   </main>
 
   <footer class="app-footer">
-    <p>FotoFecha procesa las imágenes directamente en tu dispositivo. No muestra GPS ni modelo de cámara y tus fotos nunca se suben a ningún servidor.</p>
+    <p>FotoFecha processes images directly on your device. It never shows GPS or camera model, and your photos are never uploaded to any server.</p>
   </footer>
 
-  <nav id="action-bar" class="action-bar" hidden aria-label="Acciones de la foto">
+  <nav id="action-bar" class="action-bar" hidden aria-label="Photo actions">
     <div class="action-bar-inner">
       <button id="btn-send-email" type="button" class="btn btn-primary btn-send">
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="2" y="4" width="20" height="16" rx="2"></rect>
           <path d="m22 7-10 6L2 7"></path>
         </svg>
-        <span id="btn-send-label">Enviar Email</span>
+        <span id="btn-send-label">Send Email</span>
       </button>
-      <button id="btn-copy-word" type="button" class="btn btn-secondary btn-icon-stack" aria-label="Copiar imagen para Microsoft Word">
+      <button id="btn-copy-word" type="button" class="btn btn-secondary btn-icon-stack" aria-label="Copy image for Microsoft Word">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="9" y="9" width="13" height="13" rx="2"></rect>
           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
         </svg>
         <span>Word</span>
       </button>
-      <button id="btn-save-photo" type="button" class="btn btn-secondary btn-icon-stack" aria-label="Guardar foto con sello">
+      <button id="btn-save-photo" type="button" class="btn btn-secondary btn-icon-stack" aria-label="Save stamped photo">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
           <path d="m7 10 5 5 5-5"></path>
           <path d="M12 15V3"></path>
         </svg>
-        <span>Guardar</span>
+        <span>Save</span>
       </button>
-      <button id="btn-email-options" type="button" class="btn btn-secondary btn-icon-stack" aria-label="Más opciones de email">
+      <button id="btn-email-options" type="button" class="btn btn-secondary btn-icon-stack" aria-label="More email options">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="1.2"></circle>
           <circle cx="19" cy="12" r="1.2"></circle>
           <circle cx="5" cy="12" r="1.2"></circle>
         </svg>
-        <span>Opciones</span>
+        <span>Options</span>
       </button>
     </div>
   </nav>
 
   <dialog id="email-dialog" class="sheet-dialog" closedby="any" aria-labelledby="email-dialog-title">
     <div class="dialog-header">
-      <h2 id="email-dialog-title">Enviar por correo electrónico</h2>
+      <h2 id="email-dialog-title">Send by email</h2>
       <form method="dialog">
-        <button type="submit" class="icon-btn" aria-label="Cerrar ventana de correo">
+        <button type="submit" class="icon-btn" aria-label="Close email dialog">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M18 6 6 18M6 6l12 12"></path>
           </svg>
@@ -385,50 +385,50 @@
 
     <div class="dialog-body">
       <p class="dialog-hint" id="email-dialog-hint">
-        En iPhone, elige <strong>Mail</strong>, <strong>Gmail</strong> o <strong>Outlook</strong> en la hoja de compartir para adjuntar la foto automáticamente con su fecha y hora.
+        On iPhone, choose <strong>Mail</strong>, <strong>Gmail</strong>, or <strong>Outlook</strong> in the share sheet to attach the photo automatically with its date and time.
       </p>
 
       <div class="field">
-        <label for="dialog-to">Para</label>
-        <input id="dialog-to" type="email" inputmode="email" autocomplete="email" placeholder="tu-correo@empresa.com">
+        <label for="dialog-to">To</label>
+        <input id="dialog-to" type="email" inputmode="email" autocomplete="email" placeholder="your-email@company.com">
       </div>
       <div class="field">
-        <label for="dialog-subject">Asunto</label>
+        <label for="dialog-subject">Subject</label>
         <input id="dialog-subject" type="text">
       </div>
       <div class="field">
-        <label for="dialog-body">Texto con metadatos</label>
+        <label for="dialog-body">Metadata text</label>
         <textarea id="dialog-body" rows="4"></textarea>
       </div>
 
       <div class="dialog-actions">
         <button id="btn-dialog-share" type="button" class="btn btn-primary" hidden>
-          Compartir con iPhone (Mail / Gmail / Outlook)
+          Share with iPhone (Mail / Gmail / Outlook)
         </button>
         <button id="btn-dialog-download-mailto" type="button" class="btn btn-primary">
-          Descargar foto(s) y abrir app de Correo
+          Download photo(s) &amp; open Mail app
         </button>
         <button id="btn-dialog-copy-image" type="button" class="btn btn-secondary">
-          Copiar foto para pegar en Word / Email
+          Copy photo to paste into Word / Email
         </button>
         <button id="btn-dialog-copy-text" type="button" class="btn btn-secondary">
-          Copiar texto de metadatos
+          Copy metadata text
         </button>
       </div>
     </div>
 
     <div class="dialog-footer">
       <form method="dialog">
-        <button type="submit" class="btn btn-ghost">Cerrar</button>
+        <button type="submit" class="btn btn-ghost">Close</button>
       </form>
     </div>
   </dialog>
 
   <dialog id="install-dialog" class="sheet-dialog" closedby="any" aria-labelledby="install-dialog-title">
     <div class="dialog-header">
-      <h2 id="install-dialog-title">Instalar FotoFecha en tu iPhone</h2>
+      <h2 id="install-dialog-title">Install FotoFecha on your iPhone</h2>
       <form method="dialog">
-        <button type="submit" class="icon-btn" aria-label="Cerrar guía de instalación">
+        <button type="submit" class="icon-btn" aria-label="Close install guide">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M18 6 6 18M6 6l12 12"></path>
           </svg>
@@ -438,28 +438,28 @@
 
     <div class="dialog-body">
       <div class="install-preview">
-        <img src="./apple-touch-icon.png" alt="Icono de FotoFecha" width="64" height="64" class="install-app-icon">
+        <img src="./apple-touch-icon.png" alt="FotoFecha app icon" width="64" height="64" class="install-app-icon">
         <div>
           <h3>FotoFecha</h3>
-          <p>Acceso directo en tu pantalla de inicio y funciona sin conexión.</p>
+          <p>Quick access from your Home Screen and works offline.</p>
         </div>
       </div>
 
       <ol class="install-steps">
-        <li>Abre este enlace en <strong>Safari</strong> en tu iPhone.</li>
-        <li>Toca el botón <strong>Compartir</strong> (cuadro con flecha hacia arriba).</li>
-        <li>Desliza hacia abajo y toca <strong>«Añadir a pantalla de inicio»</strong>, luego <strong>Añadir</strong>.</li>
+        <li>Open this link in <strong>Safari</strong> on your iPhone.</li>
+        <li>Tap the <strong>Share</strong> button (square with upward arrow).</li>
+        <li>Scroll down and tap <strong>“Add to Home Screen”</strong>, then <strong>Add</strong>.</li>
       </ol>
 
       <details class="tip-details">
-        <summary>¿Cómo enviar y pegar en Microsoft Word?</summary>
-        <p>Toca <strong>Enviar Email</strong>, selecciona tu app de correo (Mail, Gmail u Outlook) y envíate la foto con la fecha y hora estampadas dentro de la parte inferior —sin extensiones ni datos de GPS o modelo—. Al abrirla en tu computadora, cópiala o arrástrala directamente a Microsoft Word.</p>
+        <summary>How to email and paste into Microsoft Word?</summary>
+        <p>Tap <strong>Send Email</strong>, choose your email app (Mail, Gmail, or Outlook), and send yourself the photo with the date and time stamped inside the bottom —no extensions, GPS, or phone model—. Once on your computer, copy or drag it straight into Microsoft Word.</p>
       </details>
     </div>
 
     <div class="dialog-footer">
       <form method="dialog">
-        <button type="submit" class="btn btn-primary">Entendido</button>
+        <button type="submit" class="btn btn-primary">Got it</button>
       </form>
     </div>
   </dialog>

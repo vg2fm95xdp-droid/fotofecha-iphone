@@ -5,10 +5,10 @@
   const BANNER_DISMISSED_KEY = 'fotofecha_install_banner_dismissed';
 
   const STYLE_LABELS = {
-    'bottom-gradient': 'Inferior limpio',
-    'corner-glass': 'Etiqueta oscura',
-    'bottom-band': 'Franja translúcida',
-    'classic-camera': 'Cámara clásica'
+    'bottom-gradient': 'Clean bottom',
+    'corner-glass': 'Dark pill',
+    'bottom-band': 'Translucent bar',
+    'classic-camera': 'Classic camera'
   };
 
   const DEFAULT_PREFS = {
@@ -164,7 +164,7 @@
     el.chkPreserveExif.checked = Boolean(state.prefs.preserveExif);
     el.chkApplyNoteAll.checked = Boolean(state.prefs.applyNoteAll);
     el.inputRecipient.value = state.prefs.recipientEmail || '';
-    el.styleSummaryLabel.textContent = STYLE_LABELS[state.prefs.style] || 'Inferior limpio';
+    el.styleSummaryLabel.textContent = STYLE_LABELS[state.prefs.style] || 'Clean bottom';
   }
 
   function updateInstallBanner() {
@@ -237,7 +237,7 @@
       if (item.id === state.activeId) {
         el.previewLoading.hidden = true;
       }
-      showToast(err && err.message ? err.message : 'No se pudo procesar la foto.');
+      showToast(err && err.message ? err.message : 'Could not process the photo.');
     }
   }
 
@@ -261,7 +261,7 @@
     });
 
     if (!files.length) {
-      showToast('Selecciona un archivo de imagen válido.');
+      showToast('Select a valid image file.');
       return;
     }
 
@@ -302,7 +302,7 @@
     await Promise.all(newItems.map((item) => renderItem(item, suffixes.get(item.id))));
 
     const count = newItems.length;
-    showToast(count === 1 ? 'Foto cargada y fechada automáticamente.' : `${count} fotos cargadas y fechadas.`);
+    showToast(count === 1 ? 'Photo loaded and timestamped automatically.' : `${count} photos loaded and timestamped.`);
   }
 
   function updateLayoutVisibility() {
@@ -315,11 +315,11 @@
     if (hasPhotos) {
       const total = state.photos.length;
       el.btnSendLabel.textContent = total === 1
-        ? 'Enviar Email'
-        : `Enviar (${total})`;
+        ? 'Send Email'
+        : `Send (${total})`;
       el.btnSendEmail.setAttribute(
         'aria-label',
-        total === 1 ? 'Enviar foto por Email' : `Enviar ${total} fotos por Email`
+        total === 1 ? 'Send photo by Email' : `Send ${total} photos by Email`
       );
     }
   }
@@ -335,7 +335,7 @@
       btn.className = 'thumb-btn';
       btn.setAttribute('role', 'option');
       btn.setAttribute('aria-selected', item.id === state.activeId ? 'true' : 'false');
-      btn.setAttribute('aria-label', `Ver foto ${index + 1}: ${item.meta.originalFileName}`);
+      btn.setAttribute('aria-label', `View photo ${index + 1}: ${item.meta.originalFileName}`);
 
       const img = document.createElement('img');
       img.src = item.stampedUrl || item.originalUrl;
@@ -360,7 +360,7 @@
       const removeBtn = document.createElement('button');
       removeBtn.type = 'button';
       removeBtn.className = 'thumb-remove';
-      removeBtn.setAttribute('aria-label', `Quitar foto ${index + 1}`);
+      removeBtn.setAttribute('aria-label', `Remove photo ${index + 1}`);
       removeBtn.textContent = '×';
       removeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -414,7 +414,7 @@
     if (!item) return;
 
     const activeIndex = state.photos.findIndex((p) => p.id === item.id);
-    el.previewCounter.textContent = `Foto ${activeIndex + 1} de ${state.photos.length}`;
+    el.previewCounter.textContent = `Photo ${activeIndex + 1} of ${state.photos.length}`;
 
     const src = state.compareOriginal
       ? item.originalUrl
@@ -425,7 +425,7 @@
     }
 
     el.btnToggleCompare.setAttribute('aria-pressed', state.compareOriginal ? 'true' : 'false');
-    el.btnToggleCompare.textContent = state.compareOriginal ? 'Ver con sello' : 'Ver original';
+    el.btnToggleCompare.textContent = state.compareOriginal ? 'Show stamped' : 'Show original';
     el.previewLoading.hidden = !item.rendering;
 
     if (item.outputWidth && item.outputHeight && !state.compareOriginal) {
@@ -435,7 +435,7 @@
       el.previewSpecs.textContent = `Original · ${window.FotoFechaExif.formatBytes(item.meta.fileSize)}`;
       el.previewExifSaved.hidden = true;
     } else {
-      el.previewSpecs.textContent = 'Preparando vista previa…';
+      el.previewSpecs.textContent = 'Preparing preview…';
       el.previewExifSaved.hidden = true;
     }
   }
@@ -476,7 +476,7 @@
     el.inputEmailBody.value = payload.body;
 
     const recipient = (state.prefs.recipientEmail || '').trim();
-    el.emailSummaryLabel.textContent = recipient ? recipient : 'Sin correo guardado';
+    el.emailSummaryLabel.textContent = recipient ? recipient : 'No saved email';
   }
 
   function updateActiveUI() {
@@ -501,8 +501,8 @@
     const canShare = window.FotoFechaShare.canShareFiles(readyFiles);
     el.btnDialogShare.hidden = !canShare;
     el.emailDialogHint.innerHTML = canShare
-      ? 'En iPhone, toca <strong>Compartir con iPhone</strong> y elige <strong>Mail</strong>, <strong>Gmail</strong> u <strong>Outlook</strong> para adjuntar la foto automáticamente.'
-      : 'Desde computadora o navegador sin hoja de compartir, pulsa <strong>Descargar foto(s) y abrir app de Correo</strong> y adjunta el archivo descargado.';
+      ? 'On iPhone, tap <strong>Share with iPhone</strong> and choose <strong>Mail</strong>, <strong>Gmail</strong>, or <strong>Outlook</strong> to attach the photo automatically.'
+      : 'On a computer or browser without a share sheet, click <strong>Download photo(s) &amp; open Mail app</strong> and attach the downloaded file.';
 
     if (typeof el.emailDialog.showModal === 'function') {
       el.emailDialog.showModal();
@@ -512,7 +512,7 @@
   async function onSendEmailClick() {
     const files = getReadyFiles();
     if (!files.length) {
-      showToast('Espera un momento mientras se procesa la foto…');
+      showToast('Please wait a moment while the photo is processed…');
       return;
     }
 
@@ -523,7 +523,7 @@
     if (window.FotoFechaShare.canShareFiles(files)) {
       const result = await window.FotoFechaShare.shareFilesViaOS(files, subject, payload.body);
       if (result.shared) {
-        showToast('Listo para enviar por email.');
+        showToast('Ready to send by email.');
         return;
       }
       if (result.cancelled) {
@@ -537,20 +537,20 @@
   async function onSavePhotoClick() {
     const item = getActivePhoto();
     if (!item || !item.stampedFile) {
-      showToast('Espera un momento mientras se procesa la foto…');
+      showToast('Please wait a moment while the photo is processed…');
       return;
     }
 
     if (window.FotoFechaShare.isIOS() && window.FotoFechaShare.canShareFiles([item.stampedFile])) {
       const res = await window.FotoFechaShare.shareFilesViaOS([item.stampedFile], item.stampedFile.name, '');
       if (res.shared) {
-        showToast('Elige «Guardar imagen» o «Guardar en Archivos».');
+        showToast('Choose "Save Image" or "Save to Files".');
       }
       return;
     }
 
     window.FotoFechaShare.downloadFiles([item.stampedFile]);
-    showToast(`Descargando ${item.stampedFile.name}`);
+    showToast(`Downloading ${item.stampedFile.name}`);
   }
 
   async function onCopyWordClick() {
@@ -560,9 +560,9 @@
     try {
       const pngPromise = window.FotoFechaStamper.renderPngBlob(item, state.prefs);
       await window.FotoFechaShare.copyImageToClipboard(pngPromise);
-      showToast('Foto copiada. Ya puedes pegarla en Microsoft Word.');
+      showToast('Photo copied. You can now paste it into Microsoft Word.');
     } catch (err) {
-      showToast(err && err.message ? err.message : 'No se pudo copiar la imagen.');
+      showToast(err && err.message ? err.message : 'Could not copy the image.');
     }
   }
 
@@ -624,7 +624,7 @@
 
     el.btnClearAll.addEventListener('click', () => {
       clearAllPhotos();
-      showToast('Se limpiaron las fotos.');
+      showToast('Photos cleared.');
     });
 
     el.btnToggleCompare.addEventListener('click', () => {
@@ -656,7 +656,7 @@
       if (!item) return;
       const parsedDate = window.FotoFechaExif.parseLocalInputs(el.manualDate.value, el.manualTime.value);
       if (!parsedDate) {
-        showToast('Introduce una fecha válida.');
+        showToast('Enter a valid date.');
         return;
       }
       item.meta.date = parsedDate;
@@ -668,7 +668,7 @@
       renderItem(item, suffixes.get(item.id));
       el.manualEditor.hidden = true;
       el.btnToggleManual.setAttribute('aria-expanded', 'false');
-      showToast('Fecha actualizada para esta foto.');
+      showToast('Date updated for this photo.');
     });
 
     el.btnRestoreExif.addEventListener('click', () => {
@@ -682,7 +682,7 @@
       updateActiveMetadata();
       const suffixes = computeUniqueSuffixes();
       renderItem(item, suffixes.get(item.id));
-      showToast('Se restauró la fecha original.');
+      showToast('Original date restored.');
     });
 
     // Style & Word preferences
@@ -690,7 +690,7 @@
       radio.addEventListener('change', (e) => {
         state.prefs.style = e.target.value;
         savePrefs();
-        el.styleSummaryLabel.textContent = STYLE_LABELS[state.prefs.style] || 'Inferior limpio';
+        el.styleSummaryLabel.textContent = STYLE_LABELS[state.prefs.style] || 'Clean bottom';
         rerenderAll();
       });
     });
@@ -774,13 +774,13 @@
     el.btnCopyRecipient.addEventListener('click', async () => {
       const email = (state.prefs.recipientEmail || '').trim();
       if (!email) {
-        showToast('Escribe primero un correo destino.');
+        showToast('Enter a recipient email first.');
         el.inputRecipient.focus();
         return;
       }
       try {
         await window.FotoFechaShare.copyTextToClipboard(email);
-        showToast('Correo destino copiado.');
+        showToast('Recipient email copied.');
       } catch (err) {
         showToast(err.message);
       }
@@ -816,7 +816,7 @@
       const result = await window.FotoFechaShare.shareFilesViaOS(files, el.dialogSubject.value, el.dialogBody.value);
       if (result.shared) {
         el.emailDialog.close();
-        showToast('Listo para enviar por email.');
+        showToast('Ready to send by email.');
       }
     });
 
@@ -826,7 +826,7 @@
         window.FotoFechaShare.downloadFiles(files);
       }
       window.FotoFechaShare.openMailto(el.dialogTo.value, el.dialogSubject.value, el.dialogBody.value);
-      showToast('Foto(s) descargada(s). Adjúntalas en el correo que se abrió.');
+      showToast('Photo(s) downloaded. Attach them in the email that opened.');
     });
 
     el.btnDialogCopyImage.addEventListener('click', onCopyWordClick);
@@ -834,7 +834,7 @@
     el.btnDialogCopyText.addEventListener('click', async () => {
       try {
         await window.FotoFechaShare.copyTextToClipboard(el.dialogBody.value);
-        showToast('Texto de metadatos copiado.');
+        showToast('Metadata text copied.');
       } catch (err) {
         showToast(err.message);
       }
@@ -848,7 +848,7 @@
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.warn('Service Worker no pudo registrarse:', err);
+          console.warn('Service Worker could not be registered:', err);
         });
       });
     }

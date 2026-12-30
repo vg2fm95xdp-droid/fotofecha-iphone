@@ -1,8 +1,8 @@
 {
-  "name": "FotoFecha — Metadatos en Fotos",
+  "name": "FotoFecha — Photo Date & Time",
   "short_name": "FotoFecha",
-  "description": "Estampa automáticamente la fecha, día y hora de los metadatos EXIF de tus fotos de iPhone y envíalas por email listas para Microsoft Word.",
-  "lang": "es",
+  "description": "Automatically stamps the EXIF date, day, and time inside the bottom of your iPhone photos and lets you email them ready for Microsoft Word.",
+  "lang": "en",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

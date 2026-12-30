@@ -26,7 +26,7 @@
 
   function buildEmailPayload(items, settings) {
     if (!items || !items.length) {
-      return { subject: 'FotoFecha — Fotos con metadatos', body: '' };
+      return { subject: 'FotoFecha — Photos with date & time', body: '' };
     }
 
     const first = items[0];
@@ -35,34 +35,34 @@
     let subject;
     if (items.length === 1) {
       const noteTag = first.note && first.note.trim() ? ` — ${first.note.trim()}` : '';
-      subject = `Foto ${firstParts.dayName} ${firstParts.dateFormatted} (${firstParts.timeFormatted})${noteTag}`;
+      subject = `Photo — ${firstParts.dayName}, ${firstParts.dateFormatted} (${firstParts.timeFormatted})${noteTag}`;
     } else {
-      subject = `${items.length} fotos con metadatos — ${firstParts.dayName} ${firstParts.dateFormatted}`;
+      subject = `${items.length} timestamped photos — ${firstParts.dayName}, ${firstParts.dateFormatted}`;
     }
 
     const lines = [];
     if (items.length === 1) {
-      lines.push('Foto preparada con metadatos verificados (lista para insertar en Microsoft Word):');
+      lines.push('Photo prepared with verified date and time (ready to insert into Microsoft Word):');
       lines.push('');
     } else {
-      lines.push(`${items.length} fotos preparadas con metadatos verificados (listas para insertar en Microsoft Word):`);
+      lines.push(`${items.length} photos prepared with verified date and time (ready to insert into Microsoft Word):`);
       lines.push('');
     }
 
     items.forEach((item, idx) => {
       const parts = global.FotoFechaExif.formatDateParts(item.meta.date, settings);
-      const header = items.length > 1 ? `Foto ${idx + 1}: ` : '';
+      const header = items.length > 1 ? `Photo ${idx + 1}: ` : '';
       const fileLabel = item.stampedFile ? item.stampedFile.name : item.meta.originalFileName;
       lines.push(`${header}${parts.primaryLine}`);
-      lines.push(`• Archivo: ${fileLabel}`);
-      lines.push(`• Origen de fecha: ${item.meta.sourceLabel}`);
+      lines.push(`• File: ${fileLabel}`);
+      lines.push(`• Date source: ${item.meta.sourceLabel}`);
       if (item.note && item.note.trim()) {
-        lines.push(`• Nota / Proyecto: ${item.note.trim()}`);
+        lines.push(`• Note / Project: ${item.note.trim()}`);
       }
       lines.push('');
     });
 
-    lines.push('Generado con FotoFecha.');
+    lines.push('Generated with FotoFecha.');
 
     return {
       subject,
@@ -133,7 +133,7 @@
 
   async function copyImageToClipboard(pngBlobPromise) {
     if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof global.ClipboardItem !== 'function') {
-      throw new Error('Tu navegador no permite copiar imágenes directamente. Usa «Guardar» o «Enviar por Email».');
+      throw new Error('Your browser cannot copy images directly. Use "Save" or "Send Email".');
     }
 
     // Passing a Promise inside ClipboardItem keeps the user gesture active on Safari
@@ -159,7 +159,7 @@
     const ok = document.execCommand('copy');
     helper.remove();
     if (!ok) {
-      throw new Error('No se pudo copiar el texto.');
+      throw new Error('Could not copy text.');
     }
   }
 
