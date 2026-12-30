@@ -946,26 +946,46 @@
     overflow: hidden;
   }
 
-  .swatch-footer-light::after {
+  .swatch-bottom-gradient::before {
     content: "";
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    block-size: 13px;
-    background: #ffffff;
-    border-top: 2px solid #d97706;
+    block-size: 20px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.72));
   }
 
-  .swatch-footer-dark::after {
+  .swatch-bottom-gradient::after {
+    content: "";
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    inline-size: 54%;
+    block-size: 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  .swatch-bottom-band::before {
     content: "";
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
     block-size: 13px;
-    background: #111318;
-    border-top: 2px solid #fbbf24;
+    background: rgba(12, 14, 18, 0.68);
+  }
+
+  .swatch-bottom-band::after {
+    content: "";
+    position: absolute;
+    right: 6px;
+    bottom: 4px;
+    inline-size: 54%;
+    block-size: 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.92);
   }
 
   .swatch-corner-glass::after {

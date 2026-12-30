@@ -1,24 +1,22 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'fotofecha_prefs_v1';
+  const STORAGE_KEY = 'fotofecha_prefs_v2';
   const BANNER_DISMISSED_KEY = 'fotofecha_install_banner_dismissed';
 
   const STYLE_LABELS = {
-    'footer-light': 'Pie para Word',
-    'footer-dark': 'Pie oscuro',
-    'corner-glass': 'Sello en esquina',
+    'bottom-gradient': 'Inferior limpio',
+    'corner-glass': 'Etiqueta oscura',
+    'bottom-band': 'Franja translúcida',
     'classic-camera': 'Cámara clásica'
   };
 
   const DEFAULT_PREFS = {
-    style: 'footer-light',
+    style: 'bottom-gradient',
     position: 'bottom-right',
     dateFormat: 'full',
     clockFormat: '12h',
     showSeconds: false,
-    showCamera: true,
-    showGps: true,
     preserveExif: true,
     outputSize: 'word',
     recipientEmail: '',
@@ -64,10 +62,6 @@
     metaDay: document.getElementById('meta-day'),
     metaDate: document.getElementById('meta-date'),
     metaTime: document.getElementById('meta-time'),
-    metaCameraRow: document.getElementById('meta-camera-row'),
-    metaCamera: document.getElementById('meta-camera'),
-    metaGpsRow: document.getElementById('meta-gps-row'),
-    metaGps: document.getElementById('meta-gps'),
     metaFilename: document.getElementById('meta-filename'),
     metaWarning: document.getElementById('meta-warning'),
     btnToggleManual: document.getElementById('btn-toggle-manual'),
@@ -77,7 +71,6 @@
     manualTime: document.getElementById('manual-time'),
     btnApplyManual: document.getElementById('btn-apply-manual'),
     styleSummaryLabel: document.getElementById('style-summary-label'),
-    positionField: document.getElementById('position-field'),
     selectPosition: document.getElementById('select-position'),
     selectDateFormat: document.getElementById('select-date-format'),
     selectClockFormat: document.getElementById('select-clock-format'),
@@ -85,8 +78,6 @@
     inputNote: document.getElementById('input-note'),
     chkApplyNoteAll: document.getElementById('chk-apply-note-all'),
     chkShowSeconds: document.getElementById('chk-show-seconds'),
-    chkShowCamera: document.getElementById('chk-show-camera'),
-    chkShowGps: document.getElementById('chk-show-gps'),
     chkPreserveExif: document.getElementById('chk-preserve-exif'),
     emailSummaryLabel: document.getElementById('email-summary-label'),
     inputRecipient: document.getElementById('input-recipient'),
@@ -116,7 +107,15 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return { ...DEFAULT_PREFS };
-      return { ...DEFAULT_PREFS, ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      const merged = { ...DEFAULT_PREFS, ...parsed };
+      if (!STYLE_LABELS[merged.style]) {
+        merged.style = DEFAULT_PREFS.style;
+      }
+      if (!['bottom-right', 'bottom-left', 'bottom-center'].includes(merged.position)) {
+        merged.position = DEFAULT_PREFS.position;
+      }
+      return merged;
     } catch {
       return { ...DEFAULT_PREFS };
     }
@@ -162,13 +161,10 @@
     el.selectClockFormat.value = state.prefs.clockFormat;
     el.selectOutputSize.value = state.prefs.outputSize;
     el.chkShowSeconds.checked = Boolean(state.prefs.showSeconds);
-    el.chkShowCamera.checked = Boolean(state.prefs.showCamera);
-    el.chkShowGps.checked = Boolean(state.prefs.showGps);
     el.chkPreserveExif.checked = Boolean(state.prefs.preserveExif);
     el.chkApplyNoteAll.checked = Boolean(state.prefs.applyNoteAll);
     el.inputRecipient.value = state.prefs.recipientEmail || '';
-    el.styleSummaryLabel.textContent = STYLE_LABELS[state.prefs.style] || 'Pie para Word';
-    el.positionField.hidden = state.prefs.style === 'footer-light' || state.prefs.style === 'footer-dark';
+    el.styleSummaryLabel.textContent = STYLE_LABELS[state.prefs.style] || 'Inferior limpio';
   }
 
   function updateInstallBanner() {
@@ -466,20 +462,6 @@
     el.metaWarning.hidden = item.meta.source !== 'file';
     el.btnRestoreExif.hidden = item.meta.source !== 'manual';
 
-    if (item.meta.camera) {
-      el.metaCamera.textContent = item.meta.camera;
-      el.metaCameraRow.hidden = false;
-    } else {
-      el.metaCameraRow.hidden = true;
-    }
-
-    if (item.meta.gps && item.meta.gps.formatted) {
-      el.metaGps.textContent = item.meta.gps.formatted;
-      el.metaGpsRow.hidden = false;
-    } else {
-      el.metaGpsRow.hidden = true;
-    }
-
     el.manualDate.value = parts.dateInputValue;
     el.manualTime.value = parts.timeInputValue;
     el.inputNote.value = item.note || '';
@@ -708,8 +690,7 @@
       radio.addEventListener('change', (e) => {
         state.prefs.style = e.target.value;
         savePrefs();
-        el.styleSummaryLabel.textContent = STYLE_LABELS[state.prefs.style] || 'Pie para Word';
-        el.positionField.hidden = state.prefs.style === 'footer-light' || state.prefs.style === 'footer-dark';
+        el.styleSummaryLabel.textContent = STYLE_LABELS[state.prefs.style] || 'Inferior limpio';
         rerenderAll();
       });
     });
@@ -773,8 +754,6 @@
 
     [
       [el.chkShowSeconds, 'showSeconds'],
-      [el.chkShowCamera, 'showCamera'],
-      [el.chkShowGps, 'showGps'],
       [el.chkPreserveExif, 'preserveExif']
     ].forEach(([node, key]) => {
       node.addEventListener('change', (e) => {

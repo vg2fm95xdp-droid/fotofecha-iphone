@@ -5,6 +5,9 @@
   const STAMP_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
   const MONO_FONT = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace';
 
+  const VALID_STYLES = new Set(['bottom-gradient', 'corner-glass', 'bottom-band', 'classic-camera']);
+  const VALID_POSITIONS = new Set(['bottom-right', 'bottom-left', 'bottom-center']);
+
   function sanitizeAscii(text) {
     return global.FotoFechaExif.stripAccents(String(text || ''))
       .replace(/[^\x20-\x7E]/g, '')
@@ -106,127 +109,23 @@
     ctx.closePath();
   }
 
-  function buildDetailLine(meta, note, settings) {
-    const parts = [];
-    if (note && note.trim()) parts.push(note.trim());
-    if (settings.showCamera && meta.camera) parts.push(meta.camera);
-    if (settings.showGps && meta.gps && meta.gps.formatted) parts.push(`GPS ${meta.gps.formatted}`);
-    return parts.join('  ·  ');
+  function getAlignParams(position, imgW, margin) {
+    if (position === 'bottom-left') {
+      return { textAlign: 'left', anchorX: margin };
+    }
+    if (position === 'bottom-center') {
+      return { textAlign: 'center', anchorX: Math.round(imgW / 2) };
+    }
+    return { textAlign: 'right', anchorX: imgW - margin };
   }
 
   function composeStampedCanvas(decoded, meta, note, settings) {
-    const style = settings.style || 'footer-light';
-    const position = settings.position || 'bottom-right';
+    const style = VALID_STYLES.has(settings.style) ? settings.style : 'bottom-gradient';
+    const position = VALID_POSITIONS.has(settings.position) ? settings.position : 'bottom-right';
     const dateParts = global.FotoFechaExif.formatDateParts(meta.date, settings);
     const { width: imgW, height: imgH } = computeTargetSize(decoded.width, decoded.height, settings.outputSize);
 
-    const isFooter = style === 'footer-light' || style === 'footer-dark';
-    const baseUnit = Math.max(12, Math.round(Math.min(imgW, imgH) * 0.028));
-    const padX = Math.round(imgW * 0.032);
-    const padY = Math.round(Math.max(14, baseUnit * 0.72));
-
-    const detailText = buildDetailLine(meta, note, settings);
-
-    // Measure text before allocating final canvas height for footer styles
-    const probeCanvas = document.createElement('canvas');
-    const pCtx = probeCanvas.getContext('2d');
-
-    if (isFooter) {
-      const dark = style === 'footer-dark';
-      const titleFontPx = Math.max(18, Math.round(Math.min(imgW * 0.033, Math.max(imgW, imgH) * 0.026)));
-      const subFontPx = Math.max(13, Math.round(titleFontPx * 0.72));
-      const badgeFontPx = Math.max(12, Math.round(titleFontPx * 0.6));
-      const maxTextW = Math.max(140, imgW - padX * 2);
-
-      pCtx.font = `700 ${titleFontPx}px ${STAMP_FONT}`;
-      const titleLines = wrapLines(pCtx, dateParts.primaryLine, maxTextW, 2);
-
-      let detailLines = [];
-      if (detailText) {
-        pCtx.font = `500 ${subFontPx}px ${STAMP_FONT}`;
-        detailLines = wrapLines(pCtx, detailText, maxTextW, 2);
-      }
-
-      const titleLineH = Math.round(titleFontPx * 1.24);
-      const subLineH = Math.round(subFontPx * 1.32);
-      const badgeBlockH = Math.round(badgeFontPx * 1.5);
-      const accentBarH = Math.max(4, Math.round(imgW * 0.0038));
-
-      const footerH = accentBarH
-        + padY
-        + badgeBlockH
-        + Math.round(titleFontPx * 0.28)
-        + titleLines.length * titleLineH
-        + (detailLines.length ? Math.round(subFontPx * 0.35) + detailLines.length * subLineH : 0)
-        + padY;
-
-      // Ensure total canvas stays safe for iOS
-      const finalH = imgH + footerH;
-      const canvas = document.createElement('canvas');
-      canvas.width = imgW;
-      canvas.height = finalH;
-      const ctx = canvas.getContext('2d');
-
-      ctx.drawImage(decoded.source, 0, 0, imgW, imgH);
-
-      // Footer background
-      ctx.fillStyle = dark ? '#111318' : '#FFFFFF';
-      ctx.fillRect(0, imgH, imgW, footerH);
-
-      // Refined amber top accent bar
-      ctx.fillStyle = dark ? '#F59E0B' : '#D97706';
-      ctx.fillRect(0, imgH, imgW, accentBarH);
-
-      let cursorY = imgH + accentBarH + padY;
-
-      // Source & FotoFecha label row
-      ctx.textBaseline = 'top';
-      ctx.font = `700 ${badgeFontPx}px ${STAMP_FONT}`;
-      const tagLabel = meta.source === 'exif'
-        ? 'FECHA EXIF VERIFICADA'
-        : meta.source === 'manual'
-          ? 'FECHA AJUSTADA'
-          : meta.source === 'camera'
-            ? 'CAPTURA EN VIVO'
-            : 'FECHA DEL ARCHIVO';
-      ctx.fillStyle = meta.source === 'exif'
-        ? (dark ? '#4ADE80' : '#15803D')
-        : meta.source === 'manual'
-          ? (dark ? '#60A5FA' : '#0F52BA')
-          : (dark ? '#FBBF24' : '#B45309');
-      ctx.fillText(tagLabel, padX, cursorY);
-
-      ctx.textAlign = 'right';
-      ctx.fillStyle = dark ? '#9CA3AF' : '#6B7280';
-      ctx.font = `600 ${badgeFontPx}px ${STAMP_FONT}`;
-      ctx.fillText('FotoFecha', imgW - padX, cursorY);
-      ctx.textAlign = 'left';
-
-      cursorY += badgeBlockH + Math.round(titleFontPx * 0.2);
-
-      // Primary Day / Date / Time
-      ctx.font = `700 ${titleFontPx}px ${STAMP_FONT}`;
-      ctx.fillStyle = dark ? '#F9FAFB' : '#14171A';
-      for (const line of titleLines) {
-        ctx.fillText(line, padX, cursorY);
-        cursorY += titleLineH;
-      }
-
-      // Optional detail line (Note / Camera / GPS)
-      if (detailLines.length) {
-        cursorY += Math.round(subFontPx * 0.26);
-        ctx.font = `500 ${subFontPx}px ${STAMP_FONT}`;
-        ctx.fillStyle = dark ? '#C4CBD6' : '#4B5563';
-        for (const line of detailLines) {
-          ctx.fillText(line, padX, cursorY);
-          cursorY += subLineH;
-        }
-      }
-
-      return canvas;
-    }
-
-    // Overlay styles (corner-glass or classic-camera)
+    // Always keep exact photo dimensions — stamp is strictly inside the bottom of the photo
     const canvas = document.createElement('canvas');
     canvas.width = imgW;
     canvas.height = imgH;
@@ -234,49 +133,53 @@
     ctx.drawImage(decoded.source, 0, 0, imgW, imgH);
 
     const margin = Math.max(14, Math.round(Math.min(imgW, imgH) * 0.032));
-    const titleFontPx = Math.max(16, Math.round(Math.min(imgW, imgH) * 0.032));
-    const subFontPx = Math.max(12, Math.round(titleFontPx * 0.72));
-    const maxBoxW = Math.max(160, imgW - margin * 2);
+    const titleFontPx = Math.max(17, Math.round(Math.min(imgW, imgH) * 0.032));
+    const noteFontPx = Math.max(13, Math.round(titleFontPx * 0.76));
+    const cleanNote = note && note.trim() ? note.trim() : '';
+    const maxBoxW = Math.max(140, imgW - margin * 2);
+    const { textAlign, anchorX } = getAlignParams(position, imgW, margin);
 
     if (style === 'classic-camera') {
       ctx.font = `700 ${titleFontPx}px ${MONO_FONT}`;
-      const mainText = dateParts.primaryLine;
-      const lines = wrapLines(ctx, mainText, maxBoxW, 2);
-      const lineH = Math.round(titleFontPx * 1.24);
-      const subLines = detailText
-        ? (() => {
-            ctx.font = `600 ${subFontPx}px ${MONO_FONT}`;
-            return wrapLines(ctx, detailText, maxBoxW, 2);
-          })()
-        : [];
-      const subLineH = Math.round(subFontPx * 1.26);
-      const totalH = lines.length * lineH + subLines.length * subLineH;
+      const titleLines = wrapLines(ctx, dateParts.primaryLine, maxBoxW, 2);
+      const titleLineH = Math.round(titleFontPx * 1.24);
 
-      const alignRight = position.includes('right');
-      const alignBottom = position.includes('bottom');
-      const x = alignRight ? imgW - margin : margin;
-      let y = alignBottom ? imgH - margin - totalH : margin;
+      let noteLines = [];
+      if (cleanNote) {
+        ctx.font = `600 ${noteFontPx}px ${MONO_FONT}`;
+        noteLines = wrapLines(ctx, cleanNote, maxBoxW, 2);
+      }
+      const noteLineH = Math.round(noteFontPx * 1.28);
+      const noteGap = noteLines.length ? Math.round(noteFontPx * 0.25) : 0;
+      const totalH = titleLines.length * titleLineH + noteGap + noteLines.length * noteLineH;
 
-      ctx.textAlign = alignRight ? 'right' : 'left';
+      let y = imgH - margin - totalH;
+      ctx.textAlign = textAlign;
       ctx.textBaseline = 'top';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(3, Math.round(titleFontPx * 0.14));
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.72)';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
       ctx.shadowBlur = Math.max(6, Math.round(titleFontPx * 0.35));
       ctx.shadowOffsetX = 0;
       ctx.shadowOffsetY = 2;
 
       ctx.font = `700 ${titleFontPx}px ${MONO_FONT}`;
       ctx.fillStyle = '#FFB020';
-      for (const line of lines) {
-        ctx.fillText(line, x, y);
-        y += lineH;
+      for (const line of titleLines) {
+        ctx.strokeText(line, anchorX, y);
+        ctx.fillText(line, anchorX, y);
+        y += titleLineH;
       }
 
-      if (subLines.length) {
-        ctx.font = `600 ${subFontPx}px ${MONO_FONT}`;
+      if (noteLines.length) {
+        y += noteGap;
+        ctx.font = `600 ${noteFontPx}px ${MONO_FONT}`;
         ctx.fillStyle = '#FFE4A3';
-        for (const line of subLines) {
-          ctx.fillText(line, x, y);
-          y += subLineH;
+        for (const line of noteLines) {
+          ctx.strokeText(line, anchorX, y);
+          ctx.fillText(line, anchorX, y);
+          y += noteLineH;
         }
       }
 
@@ -285,63 +188,175 @@
       return canvas;
     }
 
-    // corner-glass style
-    const innerPadX = Math.round(titleFontPx * 0.85);
-    const innerPadY = Math.round(titleFontPx * 0.58);
-    const maxTextW = Math.max(120, maxBoxW - innerPadX * 2);
+    if (style === 'corner-glass') {
+      const innerPadX = Math.round(titleFontPx * 0.88);
+      const innerPadY = Math.round(titleFontPx * 0.56);
+      const maxTextW = Math.max(120, maxBoxW - innerPadX * 2);
 
-    ctx.font = `700 ${titleFontPx}px ${STAMP_FONT}`;
-    const titleLines = wrapLines(ctx, dateParts.primaryLine, maxTextW, 2);
-    let maxMeasuredW = 0;
-    for (const line of titleLines) {
-      maxMeasuredW = Math.max(maxMeasuredW, ctx.measureText(line).width);
-    }
-
-    let detailLines = [];
-    if (detailText) {
-      ctx.font = `500 ${subFontPx}px ${STAMP_FONT}`;
-      detailLines = wrapLines(ctx, detailText, maxTextW, 2);
-      for (const line of detailLines) {
+      ctx.font = `700 ${titleFontPx}px ${STAMP_FONT}`;
+      const titleLines = wrapLines(ctx, dateParts.primaryLine, maxTextW, 2);
+      let maxMeasuredW = 0;
+      for (const line of titleLines) {
         maxMeasuredW = Math.max(maxMeasuredW, ctx.measureText(line).width);
       }
+
+      let noteLines = [];
+      if (cleanNote) {
+        ctx.font = `500 ${noteFontPx}px ${STAMP_FONT}`;
+        noteLines = wrapLines(ctx, cleanNote, maxTextW, 2);
+        for (const line of noteLines) {
+          maxMeasuredW = Math.max(maxMeasuredW, ctx.measureText(line).width);
+        }
+      }
+
+      const titleLineH = Math.round(titleFontPx * 1.24);
+      const noteLineH = Math.round(noteFontPx * 1.3);
+      const noteGap = noteLines.length ? Math.round(noteFontPx * 0.24) : 0;
+      const boxW = Math.min(maxBoxW, Math.ceil(maxMeasuredW + innerPadX * 2));
+      const boxH = innerPadY * 2 + titleLines.length * titleLineH + noteGap + noteLines.length * noteLineH;
+
+      let x = imgW - margin - boxW;
+      if (position === 'bottom-left') {
+        x = margin;
+      } else if (position === 'bottom-center') {
+        x = Math.round((imgW - boxW) / 2);
+      }
+      const y = imgH - margin - boxH;
+
+      drawRoundRect(ctx, x, y, boxW, boxH, Math.max(10, Math.round(titleFontPx * 0.48)));
+      ctx.fillStyle = 'rgba(15, 17, 21, 0.74)';
+      ctx.fill();
+      ctx.lineWidth = Math.max(1, Math.round(titleFontPx * 0.055));
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.stroke();
+
+      ctx.textBaseline = 'top';
+      ctx.textAlign = position === 'bottom-center' ? 'center' : (position === 'bottom-left' ? 'left' : 'right');
+      const textX = position === 'bottom-center'
+        ? x + Math.round(boxW / 2)
+        : (position === 'bottom-left' ? x + innerPadX : x + boxW - innerPadX);
+
+      let textY = y + innerPadY;
+      ctx.font = `700 ${titleFontPx}px ${STAMP_FONT}`;
+      ctx.fillStyle = '#FFFFFF';
+      for (const line of titleLines) {
+        ctx.fillText(line, textX, textY);
+        textY += titleLineH;
+      }
+
+      if (noteLines.length) {
+        textY += noteGap;
+        ctx.font = `500 ${noteFontPx}px ${STAMP_FONT}`;
+        ctx.fillStyle = 'rgba(243, 244, 246, 0.9)';
+        for (const line of noteLines) {
+          ctx.fillText(line, textX, textY);
+          textY += noteLineH;
+        }
+      }
+
+      ctx.textAlign = 'left';
+      return canvas;
     }
 
+    if (style === 'bottom-band') {
+      const bandPadX = Math.max(16, Math.round(imgW * 0.032));
+      const bandPadY = Math.max(12, Math.round(titleFontPx * 0.56));
+      const maxTextW = Math.max(140, imgW - bandPadX * 2);
+
+      ctx.font = `700 ${titleFontPx}px ${STAMP_FONT}`;
+      const titleLines = wrapLines(ctx, dateParts.primaryLine, maxTextW, 2);
+
+      let noteLines = [];
+      if (cleanNote) {
+        ctx.font = `500 ${noteFontPx}px ${STAMP_FONT}`;
+        noteLines = wrapLines(ctx, cleanNote, maxTextW, 2);
+      }
+
+      const titleLineH = Math.round(titleFontPx * 1.24);
+      const noteLineH = Math.round(noteFontPx * 1.3);
+      const noteGap = noteLines.length ? Math.round(noteFontPx * 0.22) : 0;
+      const bandH = bandPadY * 2 + titleLines.length * titleLineH + noteGap + noteLines.length * noteLineH;
+      const bandY = imgH - bandH;
+
+      // Drawn OVER the bottom strip inside the photo (does not extend height)
+      ctx.fillStyle = 'rgba(12, 14, 18, 0.64)';
+      ctx.fillRect(0, bandY, imgW, bandH);
+
+      const bandAlign = getAlignParams(position, imgW, bandPadX);
+      ctx.textAlign = bandAlign.textAlign;
+      ctx.textBaseline = 'top';
+
+      let textY = bandY + bandPadY;
+      ctx.font = `700 ${titleFontPx}px ${STAMP_FONT}`;
+      ctx.fillStyle = '#FFFFFF';
+      for (const line of titleLines) {
+        ctx.fillText(line, bandAlign.anchorX, textY);
+        textY += titleLineH;
+      }
+
+      if (noteLines.length) {
+        textY += noteGap;
+        ctx.font = `500 ${noteFontPx}px ${STAMP_FONT}`;
+        ctx.fillStyle = 'rgba(243, 244, 246, 0.9)';
+        for (const line of noteLines) {
+          ctx.fillText(line, bandAlign.anchorX, textY);
+          textY += noteLineH;
+        }
+      }
+
+      ctx.textAlign = 'left';
+      return canvas;
+    }
+
+    // Default: 'bottom-gradient' — clean date/time directly on bottom edge over soft dark scrim
+    ctx.font = `700 ${titleFontPx}px ${STAMP_FONT}`;
+    const titleLines = wrapLines(ctx, dateParts.primaryLine, maxBoxW, 2);
     const titleLineH = Math.round(titleFontPx * 1.24);
-    const subLineH = Math.round(subFontPx * 1.3);
-    const boxW = Math.min(maxBoxW, Math.ceil(maxMeasuredW + innerPadX * 2));
-    const boxH = innerPadY * 2
-      + titleLines.length * titleLineH
-      + (detailLines.length ? Math.round(subFontPx * 0.25) + detailLines.length * subLineH : 0);
 
-    const x = position.includes('right') ? imgW - margin - boxW : margin;
-    const y = position.includes('bottom') ? imgH - margin - boxH : margin;
+    let noteLines = [];
+    if (cleanNote) {
+      ctx.font = `500 ${noteFontPx}px ${STAMP_FONT}`;
+      noteLines = wrapLines(ctx, cleanNote, maxBoxW, 2);
+    }
+    const noteLineH = Math.round(noteFontPx * 1.3);
+    const noteGap = noteLines.length ? Math.round(noteFontPx * 0.22) : 0;
+    const blockH = titleLines.length * titleLineH + noteGap + noteLines.length * noteLineH;
 
-    drawRoundRect(ctx, x, y, boxW, boxH, Math.max(10, Math.round(titleFontPx * 0.52)));
-    ctx.fillStyle = 'rgba(15, 17, 21, 0.72)';
-    ctx.fill();
-    ctx.lineWidth = Math.max(1, Math.round(titleFontPx * 0.06));
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-    ctx.stroke();
+    const scrimH = Math.min(imgH, Math.max(Math.round(imgH * 0.16), blockH + margin * 2 + Math.round(titleFontPx * 1.3)));
+    const gradient = ctx.createLinearGradient(0, imgH - scrimH, 0, imgH);
+    gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    gradient.addColorStop(0.45, 'rgba(0, 0, 0, 0.28)');
+    gradient.addColorStop(1, 'rgba(0, 0, 0, 0.68)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, imgH - scrimH, imgW, scrimH);
 
+    let y = imgH - margin - blockH;
+    ctx.textAlign = textAlign;
     ctx.textBaseline = 'top';
-    let textY = y + innerPadY;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+    ctx.shadowBlur = Math.max(4, Math.round(titleFontPx * 0.25));
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 1;
+
     ctx.font = `700 ${titleFontPx}px ${STAMP_FONT}`;
     ctx.fillStyle = '#FFFFFF';
     for (const line of titleLines) {
-      ctx.fillText(line, x + innerPadX, textY);
-      textY += titleLineH;
+      ctx.fillText(line, anchorX, y);
+      y += titleLineH;
     }
 
-    if (detailLines.length) {
-      textY += Math.round(subFontPx * 0.22);
-      ctx.font = `500 ${subFontPx}px ${STAMP_FONT}`;
-      ctx.fillStyle = 'rgba(243, 244, 246, 0.88)';
-      for (const line of detailLines) {
-        ctx.fillText(line, x + innerPadX, textY);
-        textY += subLineH;
+    if (noteLines.length) {
+      y += noteGap;
+      ctx.font = `500 ${noteFontPx}px ${STAMP_FONT}`;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      for (const line of noteLines) {
+        ctx.fillText(line, anchorX, y);
+        y += noteLineH;
       }
     }
 
+    ctx.shadowColor = 'transparent';
+    ctx.textAlign = 'left';
     return canvas;
   }
 
@@ -354,35 +369,20 @@
       const dateParts = global.FotoFechaExif.formatDateParts(meta.date, settings);
       const zeroth = {};
       const exif = {};
-      const gpsIfd = {};
 
+      // Strictly date & time only — never embed camera Make/Model or GPS coordinates
       zeroth[global.piexif.ImageIFD.Software] = 'FotoFecha PWA';
       zeroth[global.piexif.ImageIFD.DateTime] = dateParts.exifDateString;
 
-      if (meta.rawMake) {
-        zeroth[global.piexif.ImageIFD.Make] = sanitizeAscii(meta.rawMake);
+      const cleanNote = note && note.trim() ? sanitizeAscii(note) : '';
+      if (cleanNote) {
+        zeroth[global.piexif.ImageIFD.ImageDescription] = `${sanitizeAscii(dateParts.primaryLine)} | ${cleanNote}`;
       }
-      if (meta.rawModel) {
-        zeroth[global.piexif.ImageIFD.Model] = sanitizeAscii(meta.rawModel);
-      }
-
-      const descParts = [sanitizeAscii(dateParts.primaryLine)];
-      if (note && note.trim()) descParts.push(sanitizeAscii(note));
-      zeroth[global.piexif.ImageIFD.ImageDescription] = descParts.filter(Boolean).join(' | ');
 
       exif[global.piexif.ExifIFD.DateTimeOriginal] = dateParts.exifDateString;
       exif[global.piexif.ExifIFD.DateTimeDigitized] = dateParts.exifDateString;
 
       const exifObj = { '0th': zeroth, Exif: exif };
-
-      if (settings.showGps && meta.gps && global.piexif.GPSHelper) {
-        gpsIfd[global.piexif.GPSIFD.GPSLatitudeRef] = meta.gps.lat >= 0 ? 'N' : 'S';
-        gpsIfd[global.piexif.GPSIFD.GPSLatitude] = global.piexif.GPSHelper.degToDmsRational(Math.abs(meta.gps.lat));
-        gpsIfd[global.piexif.GPSIFD.GPSLongitudeRef] = meta.gps.lng >= 0 ? 'E' : 'W';
-        gpsIfd[global.piexif.GPSIFD.GPSLongitude] = global.piexif.GPSHelper.degToDmsRational(Math.abs(meta.gps.lng));
-        exifObj.GPS = gpsIfd;
-      }
-
       const exifBytes = global.piexif.dump(exifObj);
       const updatedUrl = global.piexif.insert(exifBytes, jpegDataUrl);
       return { dataUrl: updatedUrl, exifEmbedded: true };

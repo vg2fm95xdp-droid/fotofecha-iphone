@@ -5,7 +5,7 @@
 <h1 align="center">FotoFecha</h1>
 
 <p align="center">
-  App web progresiva (PWA) para iPhone que lee automáticamente la <strong>fecha, día de la semana y hora</strong> de los metadatos EXIF de tus fotos, los estampa con un formato limpio para <strong>Microsoft Word</strong> y permite enviarlas por <strong>email</strong> con un toque.
+  App web progresiva (PWA) para iPhone que lee automáticamente la <strong>fecha, día de la semana y hora</strong> de los metadatos EXIF de tus fotos, las estampa <strong>dentro de la parte inferior de la foto</strong> —sin GPS ni modelo de cámara— y permite enviarlas por <strong>email</strong> con un toque.
 </p>
 
 <p align="center">
@@ -14,10 +14,10 @@
 
 ## Qué hace
 
-- **Lectura automática de metadatos EXIF** (JPEG, HEIC/HEIF, PNG y TIFF) usando `exifr` directamente en el dispositivo.
-- **Muestra día, fecha, hora, cámara y GPS** (si está disponible) sin tener que escribir nada a mano.
-- **Estampa limpia pensada para Word:** el estilo predeterminado *Pie para Word* agrega una franja blanca elegante debajo de la foto para no tapar el contenido del trabajo. También incluye *Pie oscuro*, *Sello en esquina* y *Cámara clásica*.
-- **Conserva los metadatos EXIF binarios** (`DateTimeOriginal`, `DateTimeDigitized`, marca/modelo de cámara y GPS opcional) dentro del archivo JPEG exportado mediante `piexifjs`.
+- **Lectura automática de fecha y hora EXIF** (JPEG, HEIC/HEIF, PNG y TIFF) usando `exifr` directamente en el dispositivo.
+- **Solo fecha y hora:** nunca muestra ni incrusta coordenadas GPS ni el modelo de iPhone/cámara.
+- **Estampa integrada dentro de la foto:** no agrega franjas blancas ni extensiones fuera de la imagen; mantiene exactamente las dimensiones originales de tu foto. Incluye 4 estilos: *Inferior limpio*, *Etiqueta oscura*, *Franja translúcida* y *Cámara clásica*, con alineación izquierda, centro o derecha.
+- **Conserva solo la fecha EXIF binaria** (`DateTimeOriginal` y `DateTimeDigitized`) dentro del JPEG exportado mediante `piexifjs` (sin `Make`, `Model` ni `GPS`).
 - **Soporte por lotes:** sube una o varias fotos a la vez y envíalas juntas por correo.
 - **Envío directo por email:** en iPhone abre la hoja nativa para adjuntar la(s) foto(s) a **Mail**, **Gmail** u **Outlook**; en escritorio descarga la(s) foto(s) y abre tu cliente de correo con el asunto y resumen ya escritos.
 - **Botón «Copiar para Word»:** copia la imagen directamente al portapapeles para pegarla en Microsoft Word o en un correo.
@@ -30,7 +30,3 @@
 3. Elige **«Añadir a pantalla de inicio»** y pulsa **Añadir**.
 
 Listo: quedará instalada con su icono personalizado de FotoFecha y abrirá a pantalla completa incluso sin internet en el trabajo.
-
-## Nota sobre GPS en iPhone
-
-Al seleccionar fotos desde la fototeca de iPhone, si quieres incluir también las coordenadas GPS, toca **Opciones** abajo en el selector de fotos y activa **Ubicación** antes de pulsar **Listo**.

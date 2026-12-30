@@ -74,33 +74,6 @@
     return null;
   }
 
-  function cleanCameraName(make, model) {
-    const cleanMake = typeof make === 'string' ? make.replace(/\0/g, '').trim() : '';
-    const cleanModel = typeof model === 'string' ? model.replace(/\0/g, '').trim() : '';
-
-    if (!cleanMake && !cleanModel) return '';
-    if (!cleanMake) return cleanModel;
-    if (!cleanModel) return cleanMake;
-
-    if (cleanModel.toLowerCase().startsWith(cleanMake.toLowerCase())) {
-      return cleanModel;
-    }
-    return `${cleanMake} ${cleanModel}`;
-  }
-
-  function formatGps(lat, lng) {
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-    if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
-
-    const latDir = lat >= 0 ? 'N' : 'S';
-    const lngDir = lng >= 0 ? 'E' : 'O';
-    return {
-      lat,
-      lng,
-      formatted: `${Math.abs(lat).toFixed(5)}° ${latDir}, ${Math.abs(lng).toFixed(5)}° ${lngDir}`
-    };
-  }
-
   async function extractMetadata(file, options = {}) {
     const fromCamera = Boolean(options.fromCamera);
     let parsed = null;
@@ -110,7 +83,7 @@
         parsed = await global.exifr.parse(file, {
           tiff: true,
           exif: true,
-          gps: true,
+          gps: false,
           xmp: true
         });
       } catch (err) {
@@ -145,23 +118,10 @@
       }
     }
 
-    const rawMake = parsed && typeof parsed.Make === 'string' ? parsed.Make.replace(/\0/g, '').trim() : '';
-    const rawModel = parsed && typeof parsed.Model === 'string' ? parsed.Model.replace(/\0/g, '').trim() : '';
-    const camera = cleanCameraName(rawMake, rawModel);
-
-    let gps = null;
-    if (parsed && Number.isFinite(parsed.latitude) && Number.isFinite(parsed.longitude)) {
-      gps = formatGps(parsed.latitude, parsed.longitude);
-    }
-
     return {
       date,
       source,
       sourceLabel: SOURCE_LABELS[source] || SOURCE_LABELS.file,
-      rawMake,
-      rawModel,
-      camera,
-      gps,
       originalFileName: (file && file.name) ? file.name : 'foto.jpg',
       fileSize: (file && typeof file.size === 'number') ? file.size : 0
     };

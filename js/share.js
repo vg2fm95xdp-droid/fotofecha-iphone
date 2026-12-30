@@ -59,12 +59,6 @@
       if (item.note && item.note.trim()) {
         lines.push(`• Nota / Proyecto: ${item.note.trim()}`);
       }
-      if (settings.showCamera && item.meta.camera) {
-        lines.push(`• Cámara: ${item.meta.camera}`);
-      }
-      if (settings.showGps && item.meta.gps && item.meta.gps.formatted) {
-        lines.push(`• GPS: ${item.meta.gps.formatted}`);
-      }
       lines.push('');
     });
 
